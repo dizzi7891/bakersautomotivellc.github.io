@@ -50,6 +50,11 @@ function textRequest(form){
 }
 document.querySelectorAll("form[data-email-draft]").forEach(form=>{
  const original=form.querySelector('button[type="submit"]');
+ const fields=form.querySelector("[data-intake-fields]");
+ const preference=form.querySelector('select[name="Contact preference"]');
+ const emailField=form.querySelector('input[name="Email"]');
+ function syncPreference(){if(preference&&emailField)emailField.required=preference.value==="Email";}
+ if(preference){preference.addEventListener("change",syncPreference);syncPreference();}
  if(!original)return;
  const wrapper=document.createElement("div");
  wrapper.className="intake-actions";
@@ -63,7 +68,7 @@ document.querySelectorAll("form[data-email-draft]").forEach(form=>{
  original.classList.add("intake-primary");
  const info=document.createElement("div");
  info.className="intake-preview";info.hidden=true;
- const label=document.createElement("label");label.className="intake-preview-label";
+ const label=document.createElement("div");label.className="intake-preview-label";
  label.textContent="Request prepared — review before sending";
  const textarea=document.createElement("textarea");
  textarea.readOnly=true;textarea.rows=7;textarea.setAttribute("aria-label","Your prepared customer request");
@@ -76,6 +81,8 @@ document.querySelectorAll("form[data-email-draft]").forEach(form=>{
  form.addEventListener("submit",e=>{e.preventDefault();textRequest(form)});
  email.addEventListener("click",()=>emailRequest(form));
  copy.addEventListener("click",()=>{void copyRequest(form)});
+ if(fields)fields.disabled=false;
+ const fallback=form.querySelector("[data-intake-fallback]");if(fallback)fallback.hidden=true;
 });
 /* Sticky mobile actions stay available without collecting visitor data. */
 if(document.body&&!document.querySelector(".mobile-contact-bar")){
